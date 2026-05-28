@@ -1,0 +1,259 @@
+// ===============================
+// MATH RESTAURANT RUSH
+// GDevelop 2D EVENT LOGIC
+// LEVEL 1 - Beginner Cafe
+// ===============================
+
+// -----------------------------------
+// GLOBAL VARIABLES
+// -----------------------------------
+
+GlobalVariable(Money) = 0;
+GlobalVariable(Goal) = 150;
+GlobalVariable(Combo) = 0;
+GlobalVariable(CorrectAnswers) = 0;
+GlobalVariable(BurnedFood) = 0;
+GlobalVariable(CurrentLevel) = 1;
+
+// -----------------------------------
+// CUSTOMER ENTERS RESTAURANT
+// -----------------------------------
+
+// EVENT
+At the beginning of the scene
+
+// ACTIONS
+Create object Customer at X:100 Y:300
+Do = 100 to variable Patience of Customer
+Change text of GoalText: "Goal: $" + GlobalVariableString(Goal)
+
+// -----------------------------------
+// SEAT CUSTOMER
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on Customer
+Mouse button released
+
+// ACTIONS
+Move Customer to X:500 Y:250
+Change animation of Table to "Occupied"
+Show OrderBubble
+Do = "Burger" to variable Order1 of Customer
+Do = "Fries" to variable Order2 of Customer
+Do = "Soda" to variable Order3 of Customer
+
+// -----------------------------------
+// SHOW CUSTOMER ORDER
+// -----------------------------------
+
+// CONDITIONS
+Variable Order1 of Customer = "Burger"
+
+// ACTIONS
+Change text of OrderText:
+"🍔 Burger\n🍟 Fries\n🥤 Soda"
+
+// -----------------------------------
+// BURGER COOKING SYSTEM
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on BurgerButton
+Mouse button released
+
+// ACTIONS
+Start timer "BurgerCook"
+Show BurgerLoadingBar
+Change animation of Grill to "Cooking"
+
+// -----------------------------------
+// BURGER READY
+// -----------------------------------
+
+// CONDITIONS
+Timer "BurgerCook" > 12 seconds
+
+// ACTIONS
+Change animation of Burger to "Ready"
+Hide BurgerLoadingBar
+Show ReadyGlow
+
+// -----------------------------------
+// BURGER BURNED
+// -----------------------------------
+
+// CONDITIONS
+Timer "BurgerCook" > 18 seconds
+
+// ACTIONS
+Change animation of Burger to "Burned"
+Show SmokeEffect
+Add 1 to GlobalVariable(BurnedFood)
+
+// -----------------------------------
+// FRIES COOKING
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on FriesButton
+Mouse button released
+
+// ACTIONS
+Start timer "FriesCook"
+Show FriesLoadingBar
+Change animation of Fryer to "Cooking"
+
+// -----------------------------------
+// FRIES READY
+// -----------------------------------
+
+// CONDITIONS
+Timer "FriesCook" > 8 seconds
+
+// ACTIONS
+Change animation of Fries to "Ready"
+Hide FriesLoadingBar
+
+// -----------------------------------
+// FRIES BURNED
+// -----------------------------------
+
+// CONDITIONS
+Timer "FriesCook" > 12 seconds
+
+// ACTIONS
+Change animation of Fries to "Burned"
+Show SmokeEffect
+Add 1 to GlobalVariable(BurnedFood)
+
+// -----------------------------------
+// SODA MACHINE
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on SodaButton
+Mouse button released
+
+// ACTIONS
+Start timer "SodaFill"
+Show SodaLoadingBar
+
+// -----------------------------------
+// SODA READY
+// -----------------------------------
+
+// CONDITIONS
+Timer "SodaFill" > 2 seconds
+
+// ACTIONS
+Change animation of Soda to "Ready"
+
+// -----------------------------------
+// SERVE CUSTOMER
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on ServeButton
+Mouse button released
+Burger animation = "Ready"
+Fries animation = "Ready"
+Soda animation = "Ready"
+
+// ACTIONS
+Hide OrderBubble
+Change animation of Customer to "Happy"
+Add 1 to GlobalVariable(Combo)
+Show CheckoutPopup
+
+// -----------------------------------
+// CHECKOUT MATH QUESTION
+// -----------------------------------
+
+// CONDITIONS
+CheckoutPopup is visible
+
+// ACTIONS
+Change text of QuestionText:
+"Burger ($5) + Fries ($3) + Soda ($2) = ?"
+
+// -----------------------------------
+// CORRECT ANSWER
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on Answer10
+Mouse button released
+
+// ACTIONS
+Add 10 to GlobalVariable(Money)
+Add 1 to GlobalVariable(CorrectAnswers)
+Add 1 to GlobalVariable(Combo)
+Play sound CoinSound
+Change text of MoneyText:
+"$" + GlobalVariableString(Money)
+Hide CheckoutPopup
+Delete Customer
+
+// -----------------------------------
+// WRONG ANSWER
+// -----------------------------------
+
+// CONDITIONS
+Cursor/touch is on WrongAnswer
+Mouse button released
+
+// ACTIONS
+Add 3 to GlobalVariable(Money)
+Subtract 20 from variable Patience of Customer
+Change animation of Customer to "Mad"
+
+// -----------------------------------
+// LEVEL COMPLETE
+// -----------------------------------
+
+// CONDITIONS
+GlobalVariable(Money) >= GlobalVariable(Goal)
+
+// ACTIONS
+Show LevelCompletePopup
+Change text of LevelCompleteText:
+"LEVEL COMPLETE!"
+
+// -----------------------------------
+// CUSTOMER PATIENCE SYSTEM
+// -----------------------------------
+
+// CONDITIONS
+Repeat every 1 second
+
+// ACTIONS
+Subtract 2 from variable Patience of Customer
+
+// -----------------------------------
+// CUSTOMER LEAVES ANGRY
+// -----------------------------------
+
+// CONDITIONS
+Variable Patience of Customer <= 0
+
+// ACTIONS
+Delete Customer
+Subtract 1 from GlobalVariable(Combo)
+
+// -----------------------------------
+// MONEY GOAL DISPLAY
+// -----------------------------------
+
+// CONDITIONS
+Always
+
+// ACTIONS
+Change text of GoalText:
+"Goal: $" + GlobalVariableString(Goal)
+
+Change text of MoneyText:
+"Money: $" + GlobalVariableString(Money)
+
+Change text of ComboText:
+"Combo: " + GlobalVariableString(Combo)
