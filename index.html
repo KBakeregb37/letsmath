@@ -1,259 +1,367 @@
-// ===============================
-// MATH RESTAURANT RUSH
-// GDevelop 2D EVENT LOGIC
-// LEVEL 1 - Beginner Cafe
-// ===============================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Math Restaurant Rush</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #3b2416;
+}
 
-// -----------------------------------
-// GLOBAL VARIABLES
-// -----------------------------------
+#game {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  background: linear-gradient(#d6a87c, #8b5e3c);
+}
 
-GlobalVariable(Money) = 0;
-GlobalVariable(Goal) = 150;
-GlobalVariable(Combo) = 0;
-GlobalVariable(CorrectAnswers) = 0;
-GlobalVariable(BurnedFood) = 0;
-GlobalVariable(CurrentLevel) = 1;
+#topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  background: #ff7b00;
+  color: white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  font-size: 28px;
+  font-weight: bold;
+  z-index: 5;
+}
 
-// -----------------------------------
-// CUSTOMER ENTERS RESTAURANT
-// -----------------------------------
+#customersArea {
+  position: absolute;
+  top: 90px;
+  left: 0;
+  width: 65%;
+  height: 60%;
+}
 
-// EVENT
-At the beginning of the scene
+.table {
+  width: 220px;
+  height: 140px;
+  background: #70492b;
+  border: 6px solid #deb887;
+  border-radius: 20px;
+  position: absolute;
+  color: white;
+  font-size: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-// ACTIONS
-Create object Customer at X:100 Y:300
-Do = 100 to variable Patience of Customer
-Change text of GoalText: "Goal: $" + GlobalVariableString(Goal)
+#table1 { left: 120px; top: 80px; }
+#table2 { left: 420px; top: 80px; }
 
-// -----------------------------------
-// SEAT CUSTOMER
-// -----------------------------------
+.customer {
+  width: 100px;
+  height: 100px;
+  background: #ffe0a8;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 50px;
+  left: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 4px solid #222;
+}
 
-// CONDITIONS
-Cursor/touch is on Customer
-Mouse button released
+#kitchen {
+  position: absolute;
+  right: 0;
+  top: 80px;
+  width: 35%;
+  height: calc(100% - 80px);
+  background: #1b120d;
+  overflow-y: auto;
+  padding: 15px;
+  box-sizing: border-box;
+}
 
-// ACTIONS
-Move Customer to X:500 Y:250
-Change animation of Table to "Occupied"
-Show OrderBubble
-Do = "Burger" to variable Order1 of Customer
-Do = "Fries" to variable Order2 of Customer
-Do = "Soda" to variable Order3 of Customer
+.stationTitle {
+  color: orange;
+  font-size: 28px;
+  margin-top: 20px;
+}
 
-// -----------------------------------
-// SHOW CUSTOMER ORDER
-// -----------------------------------
+.foodBtn {
+  width: 100%;
+  padding: 18px;
+  margin-top: 10px;
+  font-size: 22px;
+  border: none;
+  border-radius: 14px;
+  background: #ff8c00;
+  color: white;
+  cursor: pointer;
+}
 
-// CONDITIONS
-Variable Order1 of Customer = "Burger"
+.foodBtn:hover {
+  background: #ffb347;
+}
 
-// ACTIONS
-Change text of OrderText:
-"🍔 Burger\n🍟 Fries\n🥤 Soda"
+#orderBox {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: white;
+  color: black;
+  padding: 15px;
+  border-radius: 15px;
+  font-size: 24px;
+  display: none;
+  z-index: 4;
+}
 
-// -----------------------------------
-// BURGER COOKING SYSTEM
-// -----------------------------------
+#cookBarContainer {
+  width: 100%;
+  height: 40px;
+  background: #444;
+  border-radius: 20px;
+  margin-top: 20px;
+  overflow: hidden;
+  display: none;
+}
 
-// CONDITIONS
-Cursor/touch is on BurgerButton
-Mouse button released
+#cookBar {
+  height: 100%;
+  width: 0%;
+  background: limegreen;
+}
 
-// ACTIONS
-Start timer "BurgerCook"
-Show BurgerLoadingBar
-Change animation of Grill to "Cooking"
+#mathPopup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  width: 500px;
+  text-align: center;
+  display: none;
+  z-index: 10;
+}
 
-// -----------------------------------
-// BURGER READY
-// -----------------------------------
+.answerBtn {
+  padding: 15px 25px;
+  margin: 10px;
+  font-size: 24px;
+  border: none;
+  border-radius: 10px;
+  background: #ff7b00;
+  color: white;
+  cursor: pointer;
+}
 
-// CONDITIONS
-Timer "BurgerCook" > 12 seconds
+#message {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 24px;
+}
+</style>
+</head>
+<body>
 
-// ACTIONS
-Change animation of Burger to "Ready"
-Hide BurgerLoadingBar
-Show ReadyGlow
+<div id="game">
 
-// -----------------------------------
-// BURGER BURNED
-// -----------------------------------
+<div id="topBar">
+  <div>🍔 Math Restaurant Rush</div>
+  <div id="moneyText">Money: $0 / $150</div>
+  <div id="comboText">Combo: 0</div>
+</div>
 
-// CONDITIONS
-Timer "BurgerCook" > 18 seconds
+<div id="customersArea">
 
-// ACTIONS
-Change animation of Burger to "Burned"
-Show SmokeEffect
-Add 1 to GlobalVariable(BurnedFood)
+  <div class="table" id="table1">Empty Table</div>
+  <div class="table" id="table2">Empty Table</div>
 
-// -----------------------------------
-// FRIES COOKING
-// -----------------------------------
+  <div class="customer" id="customer">
+    Seat Me
+  </div>
 
-// CONDITIONS
-Cursor/touch is on FriesButton
-Mouse button released
+  <div id="orderBox">
+    🍔 Burger<br>
+    🍟 Fries<br>
+    🥤 Soda
+  </div>
 
-// ACTIONS
-Start timer "FriesCook"
-Show FriesLoadingBar
-Change animation of Fryer to "Cooking"
+</div>
 
-// -----------------------------------
-// FRIES READY
-// -----------------------------------
+<div id="kitchen">
 
-// CONDITIONS
-Timer "FriesCook" > 8 seconds
+<h2 style="color:white; font-size:34px;">Kitchen Stations</h2>
 
-// ACTIONS
-Change animation of Fries to "Ready"
-Hide FriesLoadingBar
+<div class="stationTitle">🍔 Grill</div>
+<button class="foodBtn" onclick="cookFood('Burger', 5000)">Cook Burger</button>
+<button class="foodBtn" onclick="cookFood('Steak', 7000)">Cook Steak</button>
+<button class="foodBtn" onclick="cookFood('Eggs', 3000)">Cook Eggs</button>
+<button class="foodBtn" onclick="cookFood('Ribs', 9000)">Cook Ribs</button>
 
-// -----------------------------------
-// FRIES BURNED
-// -----------------------------------
+<div class="stationTitle">🍟 Fryer</div>
+<button class="foodBtn" onclick="cookFood('Fries', 4000)">Cook Fries</button>
 
-// CONDITIONS
-Timer "FriesCook" > 12 seconds
+<div class="stationTitle">🥤 Drinks</div>
+<button class="foodBtn" onclick="cookFood('Soda', 2000)">Make Soda</button>
+<button class="foodBtn" onclick="cookFood('Coffee', 3000)">Make Coffee</button>
+<button class="foodBtn" onclick="cookFood('Tea', 3000)">Make Tea</button>
+<button class="foodBtn" onclick="cookFood('Milkshake', 4000)">Make Milkshake</button>
 
-// ACTIONS
-Change animation of Fries to "Burned"
-Show SmokeEffect
-Add 1 to GlobalVariable(BurnedFood)
+<div class="stationTitle">🍝 Stove</div>
+<button class="foodBtn" onclick="cookFood('Pasta', 6000)">Cook Pasta</button>
+<button class="foodBtn" onclick="cookFood('Soup', 5000)">Cook Soup</button>
+<button class="foodBtn" onclick="cookFood('Mac & Cheese', 5000)">Cook Mac & Cheese</button>
 
-// -----------------------------------
-// SODA MACHINE
-// -----------------------------------
+<div id="cookBarContainer">
+  <div id="cookBar"></div>
+</div>
 
-// CONDITIONS
-Cursor/touch is on SodaButton
-Mouse button released
+</div>
 
-// ACTIONS
-Start timer "SodaFill"
-Show SodaLoadingBar
+<div id="mathPopup">
+  <h1>Checkout Time!</h1>
+  <h2>Burger ($5) + Fries ($3) + Soda ($2)</h2>
+  <h1>What is the total?</h1>
 
-// -----------------------------------
-// SODA READY
-// -----------------------------------
+  <button class="answerBtn" onclick="answerQuestion(10)">$10</button>
+  <button class="answerBtn" onclick="answerQuestion(9)">$9</button>
+  <button class="answerBtn" onclick="answerQuestion(12)">$12</button>
 
-// CONDITIONS
-Timer "SodaFill" > 2 seconds
+  <p id="mathResult"></p>
+</div>
 
-// ACTIONS
-Change animation of Soda to "Ready"
+<div id="message">
+  Click the customer to seat them.
+</div>
 
-// -----------------------------------
-// SERVE CUSTOMER
-// -----------------------------------
+</div>
 
-// CONDITIONS
-Cursor/touch is on ServeButton
-Mouse button released
-Burger animation = "Ready"
-Fries animation = "Ready"
-Soda animation = "Ready"
+<script>
+let seated = false;
+let cookedItems = [];
+let money = 0;
+let combo = 0;
 
-// ACTIONS
-Hide OrderBubble
-Change animation of Customer to "Happy"
-Add 1 to GlobalVariable(Combo)
-Show CheckoutPopup
+const customer = document.getElementById('customer');
+const orderBox = document.getElementById('orderBox');
+const cookBarContainer = document.getElementById('cookBarContainer');
+const cookBar = document.getElementById('cookBar');
+const mathPopup = document.getElementById('mathPopup');
+const moneyText = document.getElementById('moneyText');
+const comboText = document.getElementById('comboText');
+const message = document.getElementById('message');
 
-// -----------------------------------
-// CHECKOUT MATH QUESTION
-// -----------------------------------
+customer.addEventListener('click', () => {
+  if (!seated) {
+    seated = true;
+    customer.style.left = '180px';
+    customer.style.top = '130px';
+    customer.innerHTML = '🙂';
+    orderBox.style.display = 'block';
+    message.innerHTML = 'Cook the customer order.';
+  }
+});
 
-// CONDITIONS
-CheckoutPopup is visible
+function cookFood(foodName, cookTime) {
+  if (!seated) {
+    alert('Seat the customer first!');
+    return;
+  }
 
-// ACTIONS
-Change text of QuestionText:
-"Burger ($5) + Fries ($3) + Soda ($2) = ?"
+  message.innerHTML = 'Cooking ' + foodName + '...';
 
-// -----------------------------------
-// CORRECT ANSWER
-// -----------------------------------
+  cookBarContainer.style.display = 'block';
+  cookBar.style.width = '0%';
 
-// CONDITIONS
-Cursor/touch is on Answer10
-Mouse button released
+  let progress = 0;
 
-// ACTIONS
-Add 10 to GlobalVariable(Money)
-Add 1 to GlobalVariable(CorrectAnswers)
-Add 1 to GlobalVariable(Combo)
-Play sound CoinSound
-Change text of MoneyText:
-"$" + GlobalVariableString(Money)
-Hide CheckoutPopup
-Delete Customer
+  const interval = setInterval(() => {
+    progress += 5;
+    cookBar.style.width = progress + '%';
 
-// -----------------------------------
-// WRONG ANSWER
-// -----------------------------------
+    if (progress >= 100) {
+      clearInterval(interval);
+      cookedItems.push(foodName);
 
-// CONDITIONS
-Cursor/touch is on WrongAnswer
-Mouse button released
+      message.innerHTML = foodName + ' is ready!';
 
-// ACTIONS
-Add 3 to GlobalVariable(Money)
-Subtract 20 from variable Patience of Customer
-Change animation of Customer to "Mad"
+      if (
+        cookedItems.includes('Burger') &&
+        cookedItems.includes('Fries') &&
+        cookedItems.includes('Soda')
+      ) {
+        setTimeout(() => {
+          message.innerHTML = 'Order served! Solve the math question.';
+          mathPopup.style.display = 'block';
+        }, 1000);
+      }
+    }
+  }, cookTime / 20);
+}
 
-// -----------------------------------
-// LEVEL COMPLETE
-// -----------------------------------
+function answerQuestion(answer) {
+  const mathResult = document.getElementById('mathResult');
 
-// CONDITIONS
-GlobalVariable(Money) >= GlobalVariable(Goal)
+  if (answer === 10) {
+    mathResult.innerHTML = 'Correct! +$20';
 
-// ACTIONS
-Show LevelCompletePopup
-Change text of LevelCompleteText:
-"LEVEL COMPLETE!"
+    money += 20;
+    combo += 1;
 
-// -----------------------------------
-// CUSTOMER PATIENCE SYSTEM
-// -----------------------------------
+    moneyText.innerHTML = 'Money: $' + money + ' / $150';
+    comboText.innerHTML = 'Combo: ' + combo;
 
-// CONDITIONS
-Repeat every 1 second
+    if (money >= 150) {
+      setTimeout(() => {
+        alert('LEVEL COMPLETE!');
+      }, 1000);
+    }
 
-// ACTIONS
-Subtract 2 from variable Patience of Customer
+    setTimeout(resetCustomer, 2000);
+  } else {
+    mathResult.innerHTML = 'Wrong Answer! Smaller Tip!';
 
-// -----------------------------------
-// CUSTOMER LEAVES ANGRY
-// -----------------------------------
+    money += 5;
 
-// CONDITIONS
-Variable Patience of Customer <= 0
+    moneyText.innerHTML = 'Money: $' + money + ' / $150';
 
-// ACTIONS
-Delete Customer
-Subtract 1 from GlobalVariable(Combo)
+    setTimeout(resetCustomer, 2000);
+  }
+}
 
-// -----------------------------------
-// MONEY GOAL DISPLAY
-// -----------------------------------
+function resetCustomer() {
+  mathPopup.style.display = 'none';
 
-// CONDITIONS
-Always
+  cookedItems = [];
 
-// ACTIONS
-Change text of GoalText:
-"Goal: $" + GlobalVariableString(Goal)
+  customer.style.left = '60px';
+  customer.style.top = '';
+  customer.style.bottom = '50px';
+  customer.innerHTML = 'Seat Me';
 
-Change text of MoneyText:
-"Money: $" + GlobalVariableString(Money)
+  orderBox.style.display = 'none';
 
-Change text of ComboText:
-"Combo: " + GlobalVariableString(Combo)
+  seated = false;
+
+  message.innerHTML = 'A new customer arrived!';
+}
+</script>
+
+</body>
+</html>
